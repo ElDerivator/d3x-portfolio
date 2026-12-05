@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Siete salas de trampas para entender a fondo la tarea de estadística sobre glucosa y el reporte, con los datos reales.">
+<title>Vindicadores de la Glucosa · las salas de Rick</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Spline+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* ── Vindicadores de la Glucosa · lab de estadística ──────────────────────────
+   Homenaje al episodio de los Vindicators (Rick and Morty T3E4) sobre la base noir
+   de /atraco: verde portal = acento, violeta = el giro. 7 salas apiladas, cada
+   una cierra con una trampa (quiz) que suma al progreso. Dark-first. */
+:root {
+  --bg: #0b0d14; --surface: #141826; --surface-2: #1b2032; --line: #2a3144;
+  --fg: #e9ebf3; --muted: #9aa1b6;
+  --accent: #97ce4c; --accent-soft: rgba(151,206,76,.14);
+  --violet: #b78cf2; --violet-soft: rgba(183,140,242,.14);
+  --blue: #4f9bf0; --orange: #f47230;
+  --good: #52e08a; --bad: #ff7a7a;
+  --radius: 14px; --shadow: 0 18px 50px -24px rgba(0,0,0,.8);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #eceef4; --surface: #ffffff; --surface-2: #f4f6fb; --line: #d8dce8;
+    --fg: #181b25; --muted: #596074;
+    --accent: #3f7d16; --accent-soft: rgba(63,125,22,.12);
+    --violet: #6d45c4; --violet-soft: rgba(109,69,196,.12);
+    --blue: #257de0; --orange: #d65a1a;
+    --good: #15803d; --bad: #c23434; --shadow: 0 18px 44px -26px rgba(30,40,70,.45);
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #eceef4; --surface: #ffffff; --surface-2: #f4f6fb; --line: #d8dce8;
+  --fg: #181b25; --muted: #596074;
+  --accent: #3f7d16; --accent-soft: rgba(63,125,22,.12);
+  --violet: #6d45c4; --violet-soft: rgba(109,69,196,.12);
+  --blue: #257de0; --orange: #d65a1a;
+  --good: #15803d; --bad: #c23434; --shadow: 0 18px 44px -26px rgba(30,40,70,.45);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: "Spline Sans", system-ui, -apple-system, sans-serif; line-height: 1.6; margin: 0; -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 60; background: var(--surface); }
+.wrap { width: 100%; max-width: 860px; margin: 0 auto; padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: "Oswald", "Arial Narrow", sans-serif; font-weight: 600; text-wrap: balance; line-height: 1.12; margin: 0; }
+a { color: var(--accent); }
+code, .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+p code, li code, td code { font-size: .88em; background: var(--surface-2); border: 1px solid var(--line); padding: .06em .36em; border-radius: 6px; color: var(--fg); }
+[hidden] { display: none !important; }
+
+/* top bar */
+.topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 61; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.topbar-in { display: flex; align-items: center; gap: 12px; padding-block: 10px; min-height: 52px; }
+.brand { display: flex; align-items: center; gap: 9px; font-family: "Oswald", sans-serif; font-weight: 600; letter-spacing: .04em; font-size: 1.02rem; }
+.brand svg { width: 22px; height: 22px; color: var(--accent); flex: none; }
+.brand small { color: var(--muted); font-family: "Spline Sans", sans-serif; font-weight: 500; letter-spacing: 0; font-size: .72rem; display: none; }
+@media (min-width: 620px) { .brand small { display: inline; } }
+.spacer { flex: 1 1 auto; }
+.progress-chip { font-family: "JetBrains Mono", monospace; font-size: .74rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+.progress-chip b { color: var(--accent); }
+.iconbtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--surface-2); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; cursor: pointer; font: inherit; font-size: .82rem; }
+.iconbtn:hover { border-color: var(--accent); }
+.iconbtn svg { width: 16px; height: 16px; }
+
+/* hero */
+.hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
+.hero::before { content: ""; position: absolute; top: -140px; right: -80px; width: 460px; height: 460px; background: radial-gradient(circle, var(--accent-soft), transparent 68%); pointer-events: none; }
+.hero::after { content: ""; position: absolute; bottom: -180px; left: -120px; width: 420px; height: 420px; background: radial-gradient(circle, var(--violet-soft), transparent 68%); pointer-events: none; }
+.hero-in { position: relative; padding-block: 44px 40px; }
+.kicker { font-family: "JetBrains Mono", monospace; font-size: .76rem; letter-spacing: .22em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+.hero h1 { font-size: clamp(2.4rem, 9vw, 4.2rem); font-weight: 700; letter-spacing: .01em; }
+.hero h1 .v { color: var(--violet); }
+.lead { font-size: 1.12rem; max-width: 60ch; margin-top: 16px; }
+.lead b { color: var(--accent); font-weight: 600; }
+.sub { color: var(--muted); max-width: 62ch; margin-top: 10px; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font: inherit; font-weight: 600; border-radius: 11px; padding: 11px 18px; border: 1px solid transparent; text-decoration: none; }
+.btn-primary { background: var(--accent); color: #0d1a05; }
+.btn-primary:hover { filter: brightness(1.07); }
+.btn-ghost { background: transparent; color: var(--fg); border-color: var(--line); }
+.btn-ghost:hover { border-color: var(--accent); }
+.btn svg { width: 17px; height: 17px; }
+
+/* lessons */
+section.block { padding-block: 30px; border-bottom: 1px solid var(--line); }
+.lesson { padding-block: 34px; border-bottom: 1px solid var(--line); scroll-margin-top: 70px; }
+.ch-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; }
+.ch-num { font-family: "Oswald", sans-serif; font-size: 2.4rem; font-weight: 700; color: var(--accent); line-height: 1; opacity: .9; }
+.ch-kicker { font-family: "JetBrains Mono", monospace; font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.lesson h2 { font-size: clamp(1.5rem, 4.4vw, 2rem); margin: 2px 0 14px; }
+.lesson h2 .done { color: var(--good); font-size: 1.1rem; margin-left: 8px; }
+.story { color: var(--muted); font-style: italic; border-left: 2px solid var(--violet); padding-left: 14px; margin: 0 0 18px; }
+.prose p { margin: 0 0 14px; }
+.prose ul, .prose ol { margin: 0 0 14px; padding-left: 22px; }
+.prose li { margin: 5px 0; }
+.note { border: 1px solid var(--line); border-left: 3px solid var(--violet); background: var(--surface); border-radius: 0 var(--radius) var(--radius) 0; padding: 14px 18px; margin: 18px 0; }
+.note h3 { font-size: 1rem; letter-spacing: .02em; margin-bottom: 6px; color: var(--violet); }
+.note.amber { border-left-color: var(--accent); }
+.note.amber h3 { color: var(--accent); }
+.note p:last-child { margin-bottom: 0; }
+.en { font-family: "JetBrains Mono", monospace; font-size: .86em; color: var(--muted); }
+
+/* stat tiles */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 16px 0; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+.tile .k { font-family: "JetBrains Mono", monospace; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.tile .v { font-family: "Oswald", sans-serif; font-size: 1.7rem; font-weight: 600; color: var(--fg); line-height: 1.15; margin-top: 2px; }
+.tile .d { font-size: .8rem; color: var(--muted); }
+
+/* tables */
+.tscroll { overflow-x: auto; margin: 14px 0; }
+table.t { border-collapse: collapse; width: 100%; font-size: .88rem; }
+table.t th { text-align: left; font-family: "JetBrains Mono", monospace; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); padding: 7px 10px; }
+table.t td { border-bottom: 1px solid var(--line); padding: 7px 10px; vertical-align: top; }
+table.t td.num { text-align: right; font-variant-numeric: tabular-nums; font-family: "JetBrains Mono", monospace; }
+.tag { display: inline-block; font-family: "JetBrains Mono", monospace; font-size: .68rem; font-weight: 700; letter-spacing: .06em; border-radius: 6px; padding: 2px 7px; border: 1px solid; }
+.tag.ok { color: var(--good); border-color: color-mix(in srgb, var(--good) 45%, transparent); background: color-mix(in srgb, var(--good) 12%, transparent); }
+.tag.prob { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: var(--accent-soft); }
+.tag.inf { color: var(--violet); border-color: color-mix(in srgb, var(--violet) 45%, transparent); background: var(--violet-soft); }
+
+/* lab panels (interactive) */
+.lab { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin: 18px 0; overflow: hidden; box-shadow: var(--shadow); }
+.lab-bar { display: block; padding: 9px 14px; background: var(--surface-2); border-bottom: 1px solid var(--line); font-family: "JetBrains Mono", monospace; font-size: .74rem; color: var(--muted); letter-spacing: .06em; }
+.lab-bar b { color: var(--accent); font-weight: 600; }
+.lab-body { padding: 14px; }
+.lab-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.mini-btn { background: transparent; color: var(--fg); border: 1px solid var(--line); border-radius: 9px; padding: 7px 12px; font: inherit; font-size: .84rem; cursor: pointer; }
+.mini-btn:hover { border-color: var(--accent); color: var(--accent); }
+.mini-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.readout { font-family: "JetBrains Mono", monospace; font-size: .86rem; }
+.readout b { color: var(--accent); }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.big { font-family: "Oswald", sans-serif; font-size: 2.2rem; font-weight: 600; line-height: 1.1; }
+.meter { height: 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; position: relative; }
+.meter > i { position: absolute; inset: 0 auto 0 0; background: var(--blue); border-radius: 999px; transition: width .25s; }
+.meter .mid { position: absolute; top: -3px; bottom: -3px; left: 50%; width: 2px; background: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .8rem; color: var(--muted); margin-top: 6px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+svg.chart { width: 100%; height: auto; display: block; }
+svg.chart text { fill: var(--muted); font-family: "JetBrains Mono", monospace; font-size: 15px; }
+.duel { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; text-align: center; margin: 10px 0; }
+.duel .card { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+.duel .card .lbl { font-size: .72rem; color: var(--muted); font-family: "JetBrains Mono", monospace; }
+.duel .card.win { border-color: var(--good); }
+.vs { font-family: "Oswald", sans-serif; color: var(--muted); }
+.sig { font-family: "JetBrains Mono", monospace; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
+.sig.yes { color: var(--good); background: color-mix(in srgb, var(--good) 12%, transparent); }
+.sig.no { color: var(--muted); background: var(--surface-2); }
+
+/* quiz */
+.quiz { border: 1px solid var(--line); border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 var(--radius) var(--radius) 0; padding: 14px 16px; margin: 22px 0 6px; }
+.quiz .qk { font-family: "JetBrains Mono", monospace; font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
+.quiz .qq { font-weight: 600; margin: 4px 0 10px; }
+.quiz .opts { display: grid; gap: 8px; }
+.quiz button.opt { text-align: left; background: var(--surface-2); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; cursor: pointer; }
+.quiz button.opt:hover { border-color: var(--accent); }
+.quiz button.opt.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 10%, var(--surface-2)); }
+.quiz button.opt.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 8%, var(--surface-2)); }
+.quiz .fb { margin-top: 10px; font-size: .92rem; }
+.quiz .fb.ok { color: var(--good); } .quiz .fb.no { color: var(--bad); }
+.quiz .fb span { color: var(--fg); }
+
+/* interrogatorio */
+details.qa { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin: 10px 0; }
+details.qa summary { cursor: pointer; padding: 12px 14px; font-weight: 600; list-style: none; }
+details.qa summary::-webkit-details-marker { display: none; }
+details.qa summary::before { content: "▸"; color: var(--accent); margin-right: 8px; display: inline-block; transition: transform .15s; }
+details.qa[open] summary::before { transform: rotate(90deg); }
+details.qa .ans { padding: 0 14px 12px; }
+details.qa .say { border-left: 2px solid var(--accent); padding-left: 10px; color: var(--muted); font-size: .9rem; margin-top: 8px; }
+details.qa .say b { color: var(--fg); }
+
+/* reward */
+.vault { border: 1px dashed var(--line); border-radius: var(--radius); padding: 22px; text-align: center; color: var(--muted); }
+.vault .lockbig { font-size: 2.4rem; }
+.timeline { list-style: none; padding: 0; margin: 18px 0; position: relative; }
+.timeline::before { content: ""; position: absolute; left: 13px; top: 6px; bottom: 6px; width: 2px; background: var(--line); }
+.timeline li { position: relative; padding: 0 0 18px 42px; }
+.timeline li .n { position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--accent); color: var(--accent); font-family: "Oswald", sans-serif; font-weight: 600; display: flex; align-items: center; justify-content: center; font-size: .9rem; }
+.timeline li h4 { font-family: "Oswald", sans-serif; font-weight: 600; font-size: 1.05rem; margin: 2px 0 4px; }
+.timeline li p { margin: 0; color: var(--muted); font-size: .92rem; }
+.timeline li p b { color: var(--fg); }
+
+.footer { padding-block: 30px 40px; color: var(--muted); font-size: .86rem; }
+.footer .tagline { font-family: "JetBrains Mono", monospace; font-size: .72rem; letter-spacing: .1em; color: var(--accent); }
+.footer a { color: var(--violet); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media print {
+  .topbar, .cta-row, .lab, .quiz, .iconbtn { display: none !important; }
+  details.qa { break-inside: avoid; } details.qa .ans { display: block !important; }
+  body { background: #fff; color: #000; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <span class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2.5c3.5 4.6 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.4 6-11z"/><path d="M9.5 14.5a2.6 2.6 0 0 0 2.5 2.5"/></svg>
+      Vindicadores de la Glucosa <small>· las salas de Rick</small>
+    </span>
+    <span class="spacer"></span>
+    <span class="progress-chip" id="progress">salas <b>0</b>/<span id="total-ch">7</span></span>
+    <button class="iconbtn" id="theme-btn" aria-label="Cambiar tema"><svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"></svg></button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-in">
+    <div class="kicker">Episodio especial · de Rick para Morty (Calduki) y su equipo</div>
+    <h1>Morty, el villano<br>ya estaba <span class="v">muerto</span>.</h1>
+    <p class="lead">Escúchame, Morty. A ti y a tu equipo los llamaron a una misión: un Excel con casi 17 mil lecturas de glucosa y signos vitales. La pregunta parece fácil, <b>¿la glucosa es distinta entre diabéticos y no diabéticos?</b> Pero igual que con Worldender en el episodio de los Vindicators, cuando llegues al final vas a descubrir que el gran villano no era lo que parecía.</p>
+    <p class="sub">Te armé 7 salas, como las de Rick borracho, pero sin rayos láser y con los datos reales. Cada sala te explica una parte de la tarea y del reporte, y termina con una trampa: una pregunta. Si la contestas bien, pasas. Con las 7 salas superadas se abre la última puerta: la fiesta de Noob-Noob, donde está todo lo que hicimos para armar y verificar el reporte.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#cap-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Entrar a la sala 1</a>
+      <a class="btn btn-ghost" href="#interrogatorio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Ir directo a las preguntas del profe</a>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+
+<!-- ═════════ CAP 1 ═════════ -->
+<article class="lesson prose" id="cap-1">
+  <div class="ch-head"><span class="ch-num">01</span><span class="ch-kicker">Sala 1 · La misión</span></div>
+  <h2>Qué les están pidiendo <span class="done" data-done="1" hidden>✓</span></h2>
+  <p class="story">Primera regla de cualquier misión, Morty: lee las instrucciones antes de saltar. Los Vindicators no lo hicieron y ya viste cómo les fue. Muchos equipos pierden puntos por no leer la rúbrica.</p>
+  <p>Entregan <strong>un solo archivo Word (.docx)</strong> por equipo, de <strong>1,200 a 1,800 palabras</strong>, con estas <strong>6 secciones en este orden</strong>:</p>
+  <ol>
+    <li><strong>Introduction</strong>: qué es el dataset, la pregunta de investigación, H₀ y H₁.</li>
+    <li><strong>Methods</strong>: el software, las variables, la limpieza con conteos, qué prueba eligieron y por qué, cómo revisaron sus supuestos y α = 0.05.</li>
+    <li><strong>Descriptive analysis</strong>: los datos descritos con palabras, más la <strong>Tabla 1</strong> y la <strong>Figura 1</strong>.</li>
+    <li><strong>Hypothesis test</strong>: el resultado en una oración completa y la decisión sobre H₀, más la <strong>Tabla 2</strong> y la <strong>Figura 2</strong>.</li>
+    <li><strong>Discussion</strong>: qué significa en palabras simples, si importa clínicamente, las limitaciones y los siguientes pasos.</li>
+    <li><strong>References</strong>, y al final la <strong>declaración de uso de IA</strong>.</li>
+  </ol>
+  <p>Exactamente <strong>2 tablas y 2 figuras</strong>, numeradas, con título y mencionadas en el texto.</p>
+  <div class="tscroll"><table class="t">
+    <thead><tr><th>Criterio de la rúbrica</th><th class="num">Puntos</th></tr></thead>
+    <tbody>
+      <tr><td>Entender y limpiar los datos</td><td class="num">10</td></tr>
+      <tr><td>Análisis descriptivo (Tabla 1, Figura 1)</td><td class="num">25</td></tr>
+      <tr><td>Pregunta de investigación y elección de la prueba</td><td class="num">15</td></tr>
+      <tr><td>Resultado de la prueba (Tabla 2, Figura 2)</td><td class="num">15</td></tr>
+      <tr><td><strong>Interpretación y discusión</strong></td><td class="num"><strong>25</strong></td></tr>
+      <tr><td>Presentación</td><td class="num">10</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note amber"><h3>Lo que más pesa</h3><p>Entre el descriptivo y la interpretación suman <strong>50 de 100</strong>. El software no da puntos. Lo que califican es que <strong>entiendan</strong> lo que salió y lo sepan explicar, y cualquiera del equipo puede tener que explicar cualquier parte del reporte.</p></div>
+  <div class="quiz" data-ch="1" data-answer="1">
+    <div class="qk">Trampa 1</div>
+    <div class="qq">¿Qué parte de la rúbrica pesa más?</div>
+    <div class="opts">
+      <button class="opt" data-why="El software no afecta la calificación; lo dice el reto explícitamente.">Usar el software correcto (R).</button>
+      <button class="opt" data-why="Exacto: 25 + 25 puntos. Lo que importa es entender y explicar.">El análisis descriptivo y la interpretación (25 + 25 puntos).</button>
+      <button class="opt" data-why="La presentación vale 10. Cuenta, pero no es lo principal.">Que el Word se vea bonito.</button>
+    </div>
+    <div class="fb"></div>
+  </div>
+</article>
+
+<!-- ═════════ CAP 2 ═════════ -->
+<article class="lesson prose" id="cap-2">
+  <div class="ch-head"><span class="ch-num">02</span><span class="ch-kicker">Sala 2 · El expediente</span></div>
+  <h2>Qué hay en el Excel <span class="done" data-done="2" hidden>✓</span></h2>
+  <p class="story">16,969 filas y 10 columnas, sin datos faltantes. Las dos primeras filas son un título; los nombres de las columnas están en la fila 3. Y ojo, Morty: el Excel ya te está engañando un poquito.</p>
+  <div class="tscroll"><table class="t">
+    <thead><tr><th>Variable</th><th>Tipo</th><th>Unidades o códigos</th></tr></thead>
+    <tbody>
+      <tr><td>Age</td><td>numérica</td><td>años</td></tr>
+      <tr><td>Blood Glucose Level (BGL)</td><td>numérica</td><td>mg/dL, <strong>la variable principal</strong></td></tr>
+      <tr><td>Diastolic / Systolic BP</td><td>numérica</td><td>mmHg</td></tr>
+      <tr><td>Heart Rate</td><td>numérica</td><td>latidos por minuto (bpm)</td></tr>
+      <tr><td>Body Temperature</td><td>numérica</td><td>°F</td></tr>
+      <tr><td>SPO2</td><td>numérica</td><td>% de oxígeno</td></tr>
+      <tr><td>Sweating, Shivering</td><td>categórica</td><td>0 = No, 1 = Yes</td></tr>
+      <tr><td>Diabetic/NonDiabetic</td><td>categórica</td><td>D = diabético, N = no diabético</td></tr>
+    </tbody>
+  </table></div>
+  <h3 style="margin:22px 0 8px">La primera pista: una fila no es una persona</h3>
+  <p>Si cada fila fuera una persona distinta, habría casi 17 mil edades de todo tipo. Pero solo hay <strong>13 edades distintas</strong>, repetidas cientos o miles de veces. Eso quiere decir que <strong>cada fila es una lectura</strong> y que <strong>las mismas pocas personas fueron medidas muchísimas veces</strong>.</p>
+  <div class="lab">
+    <div class="lab-bar">LAB · <b>¿cuántas lecturas hay por cada edad y grupo?</b></div>
+    <div class="lab-body">
+      <div id="clusters"></div>
+      <div class="legend"><span><i style="background:var(--blue)"></i>Diabético</span><span><i style="background:var(--orange)"></i>No diabético</span></div>
+      <p class="en" style="margin-top:8px">Fíjate: 15 grupos de edad × estado. Las edades 9 y 46 aparecen en los dos grupos.</p>
+    </div>
+  </div>
+  <div class="tiles">
+    <div class="tile"><div class="k">Diabéticas</div><div class="v">16,641</div><div class="d">98.1 % de las lecturas</div></div>
+    <div class="tile"><div class="k">No diabéticas</div><div class="v">328</div><div class="d">solo 1.9 %</div></div>
+    <div class="tile"><div class="k">Duplicados exactos</div><div class="v">268</div><div class="d">todos diabéticos; se quedaron y se probó sin ellos</div></div>
+  </div>
+  <div class="quiz" data-ch="2" data-answer="2">
+    <div class="qk">Trampa 2</div>
+    <div class="qq">¿Qué representa una fila del Excel, y cómo lo sabemos?</div>
+    <div class="opts">
+      <button class="opt" data-why="Si fuera una persona por fila, habría muchas más edades distintas, no solo 13.">Una persona distinta, porque hay 16,969 filas.</button>
+      <button class="opt" data-why="El día no aparece en ningún lado: no hay columna de fecha ni de hora.">Un día de mediciones.</button>
+      <button class="opt" data-why="Correcto. Solo hay 13 edades para casi 17 mil filas, así que son lecturas repetidas de pocas personas.">Una lectura; solo hay 13 edades distintas, así que son mediciones repetidas de pocas personas.</button>
+    </div>
+    <div class="fb"></div>
+  </div>
+</article>
+
+<!-- ═════════ CAP 3 ═════════ -->
+<article class="lesson prose" id="cap-3">
+  <div class="ch-head"><span class="ch-num">03</span><span class="ch-kicker">Sala 3 · La escena</span></div>
+  <h2>Describir antes de probar <span class="done" data-done="3" hidden>✓</span></h2>
+  <p class="story">La glucosa típica es de 83 mg/dL, pero la media dice 95.7. ¿Cuál de las dos miente?</p>
+  <p>La glucosa está <strong>sesgada a la derecha</strong>: la mayoría de las lecturas está entre 60 y 110, pero hay un grupo de lecturas muy altas, cerca de 250, que forma una <strong>cola larga</strong>. Esa cola <strong>jala la media hacia arriba</strong>, mientras que la <strong>mediana</strong> (el valor de en medio) casi no se mueve. Por eso el reporte da las dos medidas y se apoya en la mediana y el IQR.</p>
+  <div class="lab">
+    <div class="lab-bar">LAB · <b>distribución real de la glucosa</b> (% de lecturas en cada grupo, intervalos de 5 mg/dL)</div>
+    <div class="lab-body">
+      <div class="lab-row"><button class="mini-btn" data-hist="D" aria-pressed="true">Diabéticos</button><button class="mini-btn" data-hist="N" aria-pressed="false">No diabéticos</button></div>
+      <svg class="chart" id="hist" viewBox="0 0 640 260" role="img" aria-label="Histograma de glucosa"></svg>
+      <p class="en">La franja sombreada es el rango normal en ayunas, unos 70–99 mg/dL. Usamos % dentro de cada grupo porque los grupos tienen tamaños muy distintos (16,641 contra 328).</p>
+    </div>
+  </div>
+  <div class="lab">
+    <div class="lab-bar">LAB · <b>media contra mediana</b>: agrega lecturas de 250 mg/dL a las 328 no diabéticas</div>
+    <div class="lab-body">
+      <input type="range" id="outk" min="0" max="120" value="0" aria-label="Lecturas altas agregadas">
+      <div class="lab-row readout">Lecturas altas agregadas: <b id="outk-v">0</b></div>
+      <div class="tiles" style="margin:6px 0 0">
+        <div class="tile"><div class="k">Media</div><div class="v" id="mm-mean">–</div></div>
+        <div class="tile"><div class="k">Mediana</div><div class="v" id="mm-med">–</div></div>
+      </div>
+      <p class="en" style="margin-top:8px">La media sube rápido con unos pocos valores extremos; la mediana casi no se mueve. Eso es "ser robusta".</p>
+    </div>
+  </div>
+  <div class="tiles">
+    <div class="tile"><div class="k">Mediana [IQR] D</div><div class="v">83</div><div class="d">[68–108] mg/dL</div></div>
+    <div class="tile"><div class="k">Mediana [IQR] N</div><div class="v">79</div><div class="d">[75–84] mg/dL</div></div>
+    <div class="tile"><div class="k">Media (SD) D</div><div class="v">96.0</div><div class="d">(43.3)</div></div>
+    <div class="tile"><div class="k">Media (SD) N</div><div class="v">82.0</div><div class="d">(9.9)</div></div>
+  </div>
+  <p>Lo que distingue a los grupos <strong>no es el valor típico sino la dispersión</strong>. Las lecturas diabéticas van de 50 a 250 mg/dL: el 30.9 % está por debajo de 70 (hipoglucemia) y el 9.5 % llega a 126 o más. Las no diabéticas se quedan entre 70 y 100.</p>
+  <div class="quiz" data-ch="3" data-answer="0">
+    <div class="qk">Trampa 3</div>
+    <div class="qq">¿Por qué el reporte se apoya en la mediana y el IQR?</div>
+    <div class="opts">
+      <button class="opt" data-why="Exacto. Con datos sesgados la mediana describe mejor el valor típico; la media se va hacia la cola.">Porque la glucosa está sesgada a la derecha y la media se deja jalar por la cola de valores altos.</button>
+      <button class="opt" data-why="La mediana no es «más precisa» en general; es más robusta cuando hay sesgo o valores extremos.">Porque la mediana siempre es más precisa que la media.</button>
+      <button class="opt" data-why="El reporte sí da la media y la SD también; las dos medidas aparecen en la Tabla 1.">Porque la media no se puede calcular con tantos datos.</button>
+    </div>
+    <div class="fb"></div>
+  </div>
+</article>
+
+<!-- ═════════ CAP 4 ═════════ -->
+<article class="lesson prose" id="cap-4">
+  <div class="ch-head"><span class="ch-num">04</span><span class="ch-kicker">Sala 4 · La prueba</span></div>
+  <h2>La prueba de hipótesis <span class="done" data-done="4" hidden>✓</span></h2>
+  <p class="story">Aquí aparece el "villano", Morty: una diferencia entre diabéticos y no diabéticos. H₀ dice que no existe; H₁ dice que sí. La prueba decide si los datos alcanzan para descartar H₀.</p>
+  <ul>
+    <li><strong>H₀</strong>: la glucosa tiene la misma distribución en los dos grupos. Si tomas una lectura al azar de cada grupo, la diabética es igual de probable que sea mayor o menor.</li>
+    <li><strong>H₁</strong>: la distribución es distinta (prueba de dos colas).</li>
+  </ul>
+  <p><strong>¿Por qué Mann–Whitney y no una t?</strong> La variable es numérica y comparamos dos grupos. Pero la glucosa está muy sesgada, los grupos tienen dispersiones muy distintas (SD 43.3 contra 9.9) y tamaños muy desiguales. Mann–Whitney trabaja con <strong>rangos</strong>, es decir, con el orden de los valores, así que unos cuantos valores enormes no controlan el resultado. La t de Welch va como comprobación.</p>
+  <div class="lab">
+    <div class="lab-bar">LAB · <b>el duelo de lecturas</b>: una diabética contra una no diabética, ¿cuál es mayor?</div>
+    <div class="lab-body">
+      <div class="duel"><div class="card" id="dl-d"><div class="lbl">Diabética</div><div class="big" id="dl-dv">–</div></div><div class="vs">vs</div><div class="card" id="dl-n"><div class="lbl">No diabética</div><div class="big" id="dl-nv">–</div></div></div>
+      <div class="lab-row"><button class="mini-btn" id="dl-1">1 duelo</button><button class="mini-btn" id="dl-1k">1,000 duelos</button><button class="mini-btn" id="dl-10k">10,000 duelos</button><button class="mini-btn" id="dl-reset">Reiniciar</button></div>
+      <div class="meter" aria-hidden="true"><i id="dl-bar" style="width:50%"></i><span class="mid"></span></div>
+      <div class="lab-row readout">La diabética ganó <b id="dl-pct">–</b> de <span id="dl-n-tot">0</span> duelos (un empate cuenta como medio).</div>
+      <p class="en">Con muchos duelos se acerca a <b>54 %</b>, que es justo lo que mide Mann–Whitney: la probabilidad de que una lectura diabética supere a una no diabética. 50 % sería "ninguna diferencia".</p>
+    </div>
+  </div>
+  <div class="tiles">
+    <div class="tile"><div class="k">Mann–Whitney</div><div class="v">W = 2,953,652</div><div class="d">z = 2.56, p = .011</div></div>
+    <div class="tile"><div class="k">P(diabética &gt; no diab.)</div><div class="v">0.54</div><div class="d">debajo de 0.56, el umbral de "pequeño"</div></div>
+    <div class="tile"><div class="k">Hodges–Lehmann</div><div class="v">3.0 mg/dL</div><div class="d">IC 95 % de 1.0 a 5.0</div></div>
+    <div class="tile"><div class="k">Welch (medias)</div><div class="v">14.0 mg/dL</div><div class="d">t(622.0) = 21.93, p &lt; .001</div></div>
+  </div>
+  <div class="note"><h3>Cómo leer cada número</h3>
+    <p><strong>W</strong> es la U de Mann–Whitney para el grupo diabético; así la reporta R. <strong>p = .011</strong> es menor que α = 0.05, así que <strong>se rechaza H₀</strong> (a nivel de lecturas). <strong>Hodges–Lehmann</strong> es la mediana de todas las diferencias entre una lectura diabética y una no diabética: un "desplazamiento" típico de 3 mg/dL, no una resta de medianas. Mann–Whitney <strong>no tiene grados de libertad</strong>; el df que pide la rúbrica lo da Welch.</p>
+    <p><strong>¿Por qué Welch da 14 y Mann–Whitney da 3?</strong> Porque contestan preguntas distintas. Welch compara <strong>medias</strong>, y la media diabética está inflada por la cola alta. Mann–Whitney mira <strong>quién tiende a ganar</strong>, y ahí las lecturas típicas casi empatan.</p></div>
+  <div class="quiz" data-ch="4" data-answer="1">
+    <div class="qk">Trampa 4</div>
+    <div class="qq">¿Qué significa p = .011?</div>
+    <div class="opts">
+      <button class="opt" data-why="Es el error más común. El valor p no es la probabilidad de que H₀ sea cierta.">Que hay 1.1 % de probabilidad de que H₀ sea verdad.</button>
+      <button class="opt" data-why="Correcto. Supone que H₀ es cierta y mide qué tan raro sería lo observado.">Que si H₀ fuera cierta, un resultado así de extremo (o más) saldría alrededor de 1.1 % de las veces.</button>
+      <button class="opt" data-why="El valor p no mide tamaño. El efecto aquí es pequeño: 54 % y 3 mg/dL.">Que la diferencia entre los grupos es grande.</button>
+    </div>
+    <div class="fb"></div>
+  </div>
+</article>
+
+<!-- ═════════ CAP 5 ═════════ -->
+<article class="lesson prose" id="cap-5">
+  <div class="ch-head"><span class="ch-num">05</span><span class="ch-kicker">Sala 5 · El giro</span></div>
+  <h2>El villano ya estaba muerto <span class="done" data-done="5" hidden>✓</span></h2>
+  <p class="story">Como Worldender, Morty: llegas listo para la gran pelea y resulta que el villano ya estaba muerto. Con suficientes datos, hasta una diferencia de nada sale "significativa", y aquí además los datos están inflados. Significativo no es lo mismo que importante.</p>
+  <div class="lab">
+    <div class="lab-bar">LAB · <b>mismo efecto (54 %), distinto n</b>: ¿qué le pasa al valor p?</div>
+    <div class="lab-body">
+      <input type="range" id="nsl" min="0" max="100" value="100" aria-label="Número total de lecturas">
+      <div class="lab-row readout">Lecturas totales: <b id="ns-n">16,969</b> · z ≈ <b id="ns-z">–</b> · p ≈ <b id="ns-p">–</b> <span id="ns-sig" class="sig">–</span></div>
+      <p class="en">El efecto se queda igual (54 %) y lo único que cambia es cuántas lecturas cuentas. Con pocas, p es grande; con muchas, se vuelve "significativo". El valor p depende del tamaño de muestra, no solo del efecto. (Aproximación normal, mismos grupos en proporción 98 : 2.)</p>
+    </div>
+  </div>
+  <h3 style="margin:22px 0 8px">La pseudorreplicación</h3>
+  <p>La prueba trata las 16,969 lecturas como si fueran 16,969 personas independientes. Pero son <strong>lecturas repetidas de unas pocas personas</strong>. Contar a la misma persona miles de veces infla el n, y con ese n inflado el valor p sale más pequeño de lo que debería. A eso se le llama <strong>pseudorreplicación</strong> (Lazic, 2010).</p>
+  <div class="lab">
+    <div class="lab-bar">LAB · <b>la misma prueba, contando a cada grupo una sola vez</b></div>
+    <div class="lab-body">
+      <div class="lab-row"><button class="mini-btn" data-unit="read" aria-pressed="true">Por lectura (16,969)</button><button class="mini-btn" data-unit="grp" aria-pressed="false">Por grupo edad × estado (15)</button></div>
+      <div class="tiles" style="margin:6px 0 0">
+        <div class="tile"><div class="k">Unidades</div><div class="v" id="u-n">16,641 vs 328</div></div>
+        <div class="tile"><div class="k">P(D &gt; N)</div><div class="v" id="u-a">54 %</div></div>
+        <div class="tile"><div class="k">Valor p</div><div class="v" id="u-p">.011</div></div>
+      </div>
+      <p class="en" id="u-txt">Por lectura: "significativo".</p>
+    </div>
+  </div>
+  <div class="note amber"><h3>Relevancia clínica</h3><p>3–4 mg/dL es <strong>menos que el error permitido a un glucómetro casero</strong>: ±15 mg/dL por debajo de 100 (ISO 15197:2013). Es también menos de lo que la glucosa cambia normalmente durante el día. <strong>No importa clínicamente.</strong> Lo que sí importa es la <strong>variabilidad</strong> de las lecturas diabéticas: casi un tercio en hipoglucemia y una de cada diez en 126 o más.</p></div>
+  <div class="quiz" data-ch="5" data-answer="2">
+    <div class="qk">Trampa 5</div>
+    <div class="qq">Por lectura, p = .011. Contando un valor por grupo de edad × estado, p = 1.000. ¿Por qué cambia tanto?</div>
+    <div class="opts">
+      <button class="opt" data-why="La prueba es la misma (Mann–Whitney). Lo que cambió fue la unidad de análisis.">Porque en la segunda usamos otra prueba distinta.</button>
+      <button class="opt" data-why="No hubo error de cálculo: los dos resultados se verificaron por separado en R y en Python.">Porque uno de los dos cálculos está mal.</button>
+      <button class="opt" data-why="Exacto. Con cerca de 15 unidades reales ya no hay evidencia; el p = .011 venía de contar miles de veces a las mismas personas.">Porque al contar cada grupo una sola vez se quita la inflación del n; con ~15 unidades reales no hay evidencia de diferencia.</button>
+    </div>
+    <div class="fb"></div>
+  </div>
+</article>
+
+<!-- ═════════ CAP 6 ═════════ -->
+<article class="lesson prose" id="cap-6">
+  <div class="ch-head"><span class="ch-num">06</span><span class="ch-kicker">Sala 6 · El soplo</span></div>
+  <h2>¿De dónde salieron los datos? <span class="done" data-done="6" hidden>✓</span></h2>
+  <p class="story">Un buen científico, Morty, separa lo que <em>sabe</em> de lo que <em>sospecha</em>. A eso le llamamos falsación: intentar tumbar cada afirmación antes de creerla.</p>
+  <div class="tscroll"><table class="t">
+    <thead><tr><th>Afirmación</th><th>Estado</th><th>Cómo se comprobó</th></tr></thead>
+    <tbody>
+      <tr><td>El Excel del curso es <strong>idéntico</strong> a una copia pública en Kaggle (Cajla, 2023).</td><td><span class="tag ok">VERIFICADO</span></td><td>Mismo SHA-256 byte por byte (<code>94c8f15c…</code>).</td></tr>
+      <tr><td>Viene del dataset de Javale &amp; Desai (2021) en IEEE DataPort.</td><td><span class="tag prob">PROBABLE</span></td><td>Coinciden título, autoras y fecha (7 jul 2021). No se pudo bajar el archivo oficial (pide cuenta) y su artículo habla de unos 70,000 registros.</td></tr>
+      <tr><td>Los datos son de 13 pacientes.</td><td><span class="tag prob">SI ES EL MISMO</span></td><td>Lo dice su artículo (IJEECS 2022). Encaja con las 13 edades.</td></tr>
+      <tr><td>La glucosa de los no diabéticos es <strong>sintética</strong> (promedio de 5 días).</td><td><span class="tag prob">SI ES EL MISMO</span></td><td>Lo dice el PDF de las autoras: <em>"combination of true records with synthetic records"</em>.</td></tr>
+      <tr><td>Las 66 lecturas de exactamente 100 mg/dL son ese valor sintético.</td><td><span class="tag inf">INFERENCIA</span></td><td>Encaja con lo anterior, pero nadie lo documenta.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Por eso el reporte dice <em>"most likely comes from there"</em> y <em>"if it is the same data"</em>: nunca afirma más de lo que se pudo comprobar. Si fuera cierto, la prueba compara en parte lecturas reales con valores fabricados, y eso limita mucho lo que se puede concluir sobre personas no diabéticas reales.</p>
+  <div class="quiz" data-ch="6" data-answer="0">
+    <div class="qk">Trampa 6</div>
+    <div class="qq">¿Qué podemos afirmar como VERIFICADO, sin "probablemente"?</div>
+    <div class="opts">
+      <button class="opt" data-why="Correcto. Es lo único comprobado byte por byte con un hash.">Que el Excel del curso es idéntico a la copia de Kaggle.</button>
+      <button class="opt" data-why="Es probable, pero no se pudo comparar con el archivo oficial; por eso el reporte usa «most likely».">Que el Excel es exactamente el archivo oficial de IEEE DataPort.</button>
+      <button class="opt" data-why="Encaja con los datos, pero es una inferencia: nadie documenta qué filas son sintéticas.">Que las 66 lecturas de 100 mg/dL son sintéticas.</button>
+    </div>
+    <div class="fb"></div>
+  </div>
+</article>
+
+<!-- ═════════ CAP 7 ═════════ -->
+<article class="lesson prose" id="interrogatorio">
+  <div class="ch-head"><span class="ch-num">07</span><span class="ch-kicker">Sala 7 · El interrogatorio</span></div>
+  <h2>Lo que les puede preguntar el profe <span class="done" data-done="7" hidden>✓</span></h2>
+  <p class="story">La última sala es la más peligrosa, Morty: el profe. Cualquiera del equipo tiene que poder explicar cualquier número. Abran cada pregunta, contéstenla primero en voz alta y luego comparen.</p>
+  <details class="qa"><summary>What does one row of the dataset represent?</summary><div class="ans"><p>Una lectura, no una persona. Solo hay 13 edades distintas en 16,969 filas.</p><p class="say"><b>Say:</b> "One row is a reading. There are only 13 different ages, so the same few people were measured many times."</p></div></details>
+  <details class="qa"><summary>Why did you use the Mann–Whitney test and not a t test?</summary><div class="ans"><p>La glucosa está muy sesgada, las dispersiones son muy distintas y los grupos muy desiguales. Mann–Whitney usa rangos, así que los extremos no controlan el resultado. Welch va como comprobación.</p><p class="say"><b>Say:</b> "Glucose is strongly right-skewed and the spreads are very different, so we used a rank test. We also ran Welch as a check."</p></div></details>
+  <details class="qa"><summary>What is your decision about H₀, and what does it mean?</summary><div class="ans"><p>Por lectura, p = .011 &lt; .05, así que se rechaza H₀: las lecturas diabéticas tienden a ser un poco más altas. Pero el efecto es pequeño (54 %, 3 mg/dL) y desaparece al contar cada grupo una vez (p = 1.000).</p><p class="say"><b>Say:</b> "We rejected H₀ at the reading level, but the effect is tiny and it disappears when each group is counted once."</p></div></details>
+  <details class="qa"><summary>Is the difference clinically important?</summary><div class="ans"><p>No. 3–4 mg/dL es menos que el error permitido a un glucómetro (±15 mg/dL debajo de 100). Lo clínicamente interesante es la variabilidad.</p><p class="say"><b>Say:</b> "No. It is statistically significant only because n is huge. Three mg/dL is smaller than glucose meter error."</p></div></details>
+  <details class="qa"><summary>Why are the Welch result (14 mg/dL) and the Mann–Whitney result (3 mg/dL) so different?</summary><div class="ans"><p>Welch compara medias y la media diabética está inflada por la cola de valores altos. Mann–Whitney compara qué grupo tiende a ser mayor, y ahí casi empatan.</p><p class="say"><b>Say:</b> "They answer different questions. The mean is pulled up by the long right tail."</p></div></details>
+  <details class="qa"><summary>Can you say diabetes causes higher glucose readings here?</summary><div class="ans"><p>No. Es un estudio observacional. Además, los grupos difieren en edad y en quién fue medido, y no sabemos nada de ayuno, comidas ni medicamentos.</p><p class="say"><b>Say:</b> "No, this is observational data. We can only describe a difference, not explain it."</p></div></details>
+  <details class="qa"><summary>What is the biggest limitation?</summary><div class="ans"><p>Las lecturas no son independientes (pseudorreplicación): en realidad hay entre 13 y 15 unidades, no 16,969. Además, si el archivo es el de las autoras, la glucosa no diabética es sintética.</p><p class="say"><b>Say:</b> "The readings are not independent. There are only about 13 to 15 real units, so the p-value is too small."</p></div></details>
+  <details class="qa"><summary>What did you do with the duplicate rows?</summary><div class="ans"><p>Hay 268 duplicados exactos, todos diabéticos. Se quedaron porque con mediciones repetidas pueden ser reales y sin ID no se puede saber; se repitió la prueba sin ellos y la decisión no cambió (p = .008).</p><p class="say"><b>Say:</b> "We kept them and re-ran the test without them as a sensitivity check. The decision did not change."</p></div></details>
+  <div class="quiz" data-ch="7" data-answer="1">
+    <div class="qk">Trampa 7 · la final</div>
+    <div class="qq">El profe pregunta: "So, does diabetes cause higher glucose in this dataset?" ¿Qué contestas?</div>
+    <div class="opts">
+      <button class="opt" data-why="Es un salto causal. Con datos observacionales no se puede, y el efecto además es mínimo.">"Yes, because p = .011 is significant."</button>
+      <button class="opt" data-why="Exacto: no hay causalidad, el efecto es mínimo y depende de la unidad de análisis.">"No. It's observational, the effect is tiny, and it disappears when each group is counted once."</button>
+      <button class="opt" data-why="Sí podemos decir algo: describimos una diferencia pequeña y explicamos por qué no se puede generalizar.">"We can't say anything at all."</button>
+    </div>
+    <div class="fb"></div>
+  </div>
+</article>
+
+<!-- ═════════ BÓVEDA ═════════ -->
+<section class="lesson prose" id="boveda">
+  <div class="ch-head"><span class="ch-num">★</span><span class="ch-kicker">La puerta final</span></div>
+  <h2>La fiesta de Noob-Noob: lo que hicimos</h2>
+  <div class="vault" id="vault-locked">
+    <div class="lockbig" aria-hidden="true">🔒</div>
+    <p>Supera las 7 salas para entrar a la fiesta. Llevas <b id="vault-count">0</b> de 7.</p>
+  </div>
+  <div id="vault-open" hidden>
+    <p class="story">Lo lograste, Morty. Aquí sí estás invitado (y Noob-Noob también). Así se armó y se verificó el reporte, paso a paso: ningún número se dio por bueno hasta comprobarlo dos veces y con dos herramientas distintas.</p>
+    <ol class="timeline">
+      <li><span class="n">1</span><h4>Leer el reto y el expediente</h4><p>Se leyó la rúbrica completa y se exploró el Excel: tipos de variable, rangos, grupos, duplicados (268) y valores raros (66 lecturas de exactamente 100).</p></li>
+      <li><span class="n">2</span><h4>Análisis en R</h4><p>R 4.5.2 con readxl, dplyr, ggplot2, officer y flextable. Un solo script (<code>report.R</code>) genera <b>todo</b>: tablas, figuras y el Word. Si cambia un dato, se regenera y nada se copia a mano.</p></li>
+      <li><span class="n">3</span><h4>Falsación de los números</h4><p>Se recalculó todo desde el Excel con <b>otra herramienta (Python)</b>, sin reutilizar el código de R, y se buscó cada número dentro del Word. Resultado: <b>74/74 cifras del texto y 72/72 celdas de la Tabla 1</b>.</p></li>
+      <li><span class="n">4</span><h4>Voz de estudiante</h4><p>El texto se reescribió más simple, como lo diría alguien de primer semestre, sin cambiar ni inventar ningún dato.</p></li>
+      <li><span class="n">5</span><h4>Investigación profunda</h4><p>Cuatro líneas en paralelo: cómo reportar Mann–Whitney, pseudorreplicación, diseño de tablas y figuras, y procedencia del dataset. Salieron 13 cambios obligatorios y 8 opcionales.</p></li>
+      <li><span class="n">6</span><h4>La cadena de evidencia de la fuente</h4><p>Hash idéntico con Kaggle, título y fecha iguales a IEEE DataPort, el PDF de las autoras ("synthetic records") y su artículo ("13 different patients"). Lo que no se pudo comprobar quedó marcado como <b>probable</b>, no como hecho.</p></li>
+      <li><span class="n">7</span><h4>La prueba que cambió la conclusión</h4><p>Un valor por grupo de edad × estado: <b>p = 1.000</b>. El p = .011 venía de contar a las mismas personas miles de veces. El reporte ahora lo dice con números.</p></li>
+      <li><span class="n">8</span><h4>Chequeo final</h4><p>Rúbrica 12/12, validación del Word contra el estándar de Office, fuente uniforme y referencias APA en orden. Quedaron pendientes solo los nombres y la declaración de IA, que les toca a ustedes.</p></li>
+    </ol>
+    <div class="note amber"><h3>La regla de la fiesta</h3><p>El reporte es de ustedes <strong>solo si lo entienden</strong> y lo hacen suyo: corran el script, lean cada sección y completen la declaración de IA con lo que de verdad hicieron. El reto permite usar IA <strong>si se declara</strong>; no declararla es falta académica.</p></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="block footer"><div class="wrap">
+  <div class="tagline">D3X · lab de datos · de Rick para Morty</div>
+  <p style="margin-top:8px">Las demos usan los datos reales del Excel: las 328 lecturas no diabéticas y una muestra fija de 4,000 lecturas diabéticas. Todo corre en tu navegador; nada se envía a ningún servidor y tu progreso se guarda solo en este dispositivo.</p>
+  <p>Dataset: Javale, D., &amp; Desai, S. (2021), IEEE DataPort, doi:10.21227/c4pp-6347 (copia idéntica en Kaggle: Cajla, 2023).</p>
+  <p>Versión para imprimir: <a href="hoja_de_entendimiento.pdf">hoja de entendimiento (PDF)</a>.</p>
+  <p>Rick and Morty, los Vindicators, Worldender y Noob-Noob son de Adult Swim / Williams Street. Esto es un homenaje con fines educativos, sin afiliación.</p>
+</div></footer>
+
+<script>
+(function () {
+  "use strict";
+  const DATA = {"D":[127,68,101,68,64,83,76,60,124,71,107,68,50,62,82,68,121,101,60,85,116,74,62,78,245,76,66,62,77,98,63,247,73,68,128,68,77,97,68,111,79,121,98,249,67,243,94,90,93,128,247,86,112,93,76,117,119,116,87,80,87,113,68,68,102,109,97,68,68,67,102,66,81,52,109,61,68,127,51,102,68,127,100,114,68,111,68,66,80,126,64,94,60,89,94,68,83,86,82,68,64,64,96,102,66,84,113,101,68,103,124,97,81,98,68,246,104,68,68,68,93,102,104,68,96,91,75,129,97,72,120,129,84,68,102,67,80,63,67,69,119,129,114,245,104,80,86,243,81,114,70,100,71,124,79,243,105,64,103,68,106,66,84,68,119,97,103,81,60,68,61,60,97,87,124,249,73,75,98,88,124,123,119,101,82,129,80,86,67,88,68,77,82,68,64,68,65,68,99,68,71,250,111,85,78,77,70,68,81,97,104,77,81,126,250,65,123,98,85,246,62,64,68,115,104,62,63,117,105,78,65,70,112,250,124,68,74,64,60,243,100,250,68,63,63,245,245,122,247,110,65,123,103,120,63,61,77,100,108,66,82,68,85,62,68,122,98,93,62,69,77,73,70,85,68,85,102,77,102,104,68,112,98,126,52,116,82,68,244,110,122,80,61,61,110,247,120,68,91,68,67,77,85,83,81,66,61,71,125,61,128,121,113,74,61,68,243,113,68,99,73,107,100,62,106,70,121,78,68,67,84,68,68,88,117,66,246,90,68,108,89,68,80,68,111,103,68,100,65,83,126,66,111,82,243,68,108,79,105,83,112,93,97,110,61,111,106,68,243,52,61,62,96,65,87,102,77,68,71,86,245,122,123,91,117,127,125,116,76,93,128,89,76,63,124,102,128,88,245,84,85,61,63,61,85,117,95,84,113,104,63,129,61,243,78,96,77,60,62,99,116,66,246,111,69,52,90,118,126,52,65,82,61,119,87,74,112,66,102,66,88,73,64,85,60,118,124,109,120,112,250,64,102,69,71,84,97,63,77,107,122,78,119,107,77,101,100,128,50,68,63,98,62,82,75,68,91,245,80,109,74,75,92,75,73,243,245,70,83,114,68,123,128,250,76,93,112,107,81,50,121,92,250,62,68,62,82,83,246,87,69,68,68,127,94,62,61,70,68,121,73,128,110,69,109,96,62,68,126,84,91,117,110,122,68,78,62,87,68,64,78,68,68,85,116,82,65,122,88,68,123,68,119,70,106,60,70,250,88,120,82,88,71,65,61,76,96,68,80,120,92,97,96,91,80,83,121,82,99,81,72,69,245,68,103,115,116,108,119,68,63,77,85,246,124,67,68,75,69,95,126,73,84,68,82,76,68,80,68,93,72,124,88,87,87,117,111,68,128,80,69,94,75,93,117,76,84,91,248,88,90,65,84,67,82,247,87,64,67,68,80,65,87,71,68,62,62,69,126,62,244,66,128,86,76,78,75,114,67,61,248,249,61,68,111,84,67,112,62,96,61,80,68,65,78,94,96,68,73,127,87,93,77,93,93,63,110,123,87,61,120,75,78,87,117,98,68,68,100,72,88,96,68,64,61,129,86,76,100,61,64,80,246,89,74,119,86,66,243,85,60,124,71,81,68,62,68,118,75,67,68,61,116,62,81,80,109,61,77,117,95,71,119,94,113,112,81,96,129,61,86,113,67,62,91,61,63,68,84,91,90,243,97,121,117,62,87,68,79,115,61,76,68,68,112,103,68,96,68,96,117,99,108,125,78,97,112,68,68,64,61,106,63,66,68,109,75,68,127,114,64,109,96,243,109,77,90,67,75,61,82,65,80,119,111,79,117,118,66,129,94,74,78,248,68,113,68,52,68,116,109,67,51,249,76,108,127,65,244,112,61,72,61,80,102,113,50,109,111,128,68,61,100,125,120,101,66,96,68,68,244,84,87,84,80,65,64,63,68,69,95,84,246,76,68,129,76,72,244,82,111,78,70,117,88,125,246,83,81,247,68,244,107,91,68,106,247,78,75,122,88,124,97,81,61,113,68,104,68,113,83,100,247,77,61,90,68,128,94,95,128,84,95,68,86,61,50,70,66,101,87,68,76,73,118,61,68,122,88,68,68,111,111,87,103,85,71,119,85,68,67,68,77,95,101,243,122,90,68,92,114,111,82,69,74,76,68,118,103,51,67,125,78,68,76,112,84,66,105,89,66,104,114,66,80,81,68,248,244,246,68,106,248,97,116,68,101,61,78,119,100,63,69,51,68,110,50,246,68,101,106,110,114,80,106,125,121,108,123,116,117,105,68,80,68,83,68,68,90,68,77,68,246,71,74,75,63,61,71,116,68,68,81,68,124,68,96,75,75,75,66,66,118,82,88,120,118,82,246,111,83,89,87,79,85,105,67,62,118,89,77,102,114,80,245,83,73,68,68,103,85,124,114,68,97,84,67,119,128,61,62,104,114,76,79,78,75,68,112,119,87,60,123,81,125,61,65,244,111,98,120,63,75,94,127,118,96,68,114,90,82,66,60,86,103,50,67,69,245,244,68,63,107,62,76,65,113,75,103,77,118,107,64,68,82,51,68,79,62,61,76,71,126,110,242,93,101,74,101,90,80,68,51,244,52,68,90,108,79,83,61,102,68,104,109,80,68,68,68,244,60,126,111,66,248,128,75,89,62,90,82,93,106,70,102,112,74,102,81,76,67,68,250,102,84,60,68,82,82,71,123,85,79,67,68,68,128,103,77,93,93,127,77,92,109,84,83,247,100,69,108,97,78,78,114,93,243,114,86,248,111,75,65,91,99,96,68,116,62,66,68,97,247,99,81,66,68,100,94,117,123,68,83,82,113,65,71,81,76,69,50,67,77,116,107,85,52,64,105,68,92,122,61,73,115,50,77,248,63,75,64,121,78,125,113,246,113,97,68,71,69,124,99,91,127,102,68,98,84,98,94,93,100,62,82,86,106,50,90,91,67,116,61,107,65,67,100,110,82,113,125,80,104,123,107,62,64,82,115,103,247,68,104,68,91,102,68,63,127,76,115,88,92,82,110,62,105,128,80,68,61,96,245,68,89,61,246,74,68,112,83,91,67,125,68,79,92,80,116,67,71,248,86,62,109,81,112,88,78,79,85,81,128,83,121,111,114,114,126,106,109,62,61,51,85,65,61,246,68,80,68,123,82,97,246,68,92,84,81,68,88,68,80,248,109,85,102,64,85,113,118,68,60,69,118,124,68,63,107,117,113,65,99,61,89,93,98,50,64,122,102,109,75,52,125,68,127,114,246,68,81,113,52,128,62,51,81,68,106,121,111,116,105,250,94,81,108,113,50,246,61,83,83,116,75,68,68,86,68,68,81,52,96,119,65,61,82,68,105,77,110,71,68,89,248,85,125,95,62,91,68,123,118,78,61,61,83,68,81,68,77,50,64,92,250,82,124,78,120,66,109,83,68,68,61,61,247,68,82,86,68,78,124,96,105,69,83,89,66,248,102,80,83,105,93,51,127,117,123,117,68,75,124,68,86,97,128,126,76,98,87,64,129,89,97,100,111,65,83,114,62,66,68,85,74,64,87,118,68,243,112,116,88,106,61,70,120,65,72,91,247,85,79,92,85,94,108,69,84,68,100,244,61,93,106,95,71,79,83,61,129,60,66,127,68,83,68,122,91,68,81,79,68,118,92,118,124,64,82,128,109,68,68,64,84,79,102,69,125,79,81,250,66,109,63,88,112,70,106,77,61,86,102,83,111,84,52,68,76,101,65,72,247,85,70,82,106,70,65,90,100,90,69,95,112,101,119,111,90,68,84,52,63,87,96,63,121,85,80,93,126,89,52,61,115,68,61,83,85,50,68,67,109,61,90,68,86,95,62,88,95,68,123,68,85,109,68,68,95,114,98,68,68,61,112,64,89,81,52,65,108,68,73,80,68,69,100,77,68,68,95,77,61,74,72,84,102,76,103,95,68,82,71,105,75,119,66,89,244,116,68,117,92,85,94,84,113,66,51,71,90,114,68,62,88,84,98,60,63,68,249,107,65,119,83,119,75,75,68,66,68,81,118,110,100,68,61,50,50,79,93,66,96,84,62,97,68,99,83,85,80,104,90,64,85,62,70,84,68,124,84,83,95,68,115,51,68,50,86,79,95,85,52,64,109,76,106,68,68,127,126,250,127,67,77,127,62,112,83,61,244,126,75,68,120,94,68,68,88,111,63,107,68,103,98,113,99,81,66,78,82,128,93,245,68,67,122,127,245,68,88,68,100,64,82,72,119,68,113,68,108,86,89,95,86,123,66,108,83,76,96,67,66,68,99,110,247,245,64,66,109,84,84,246,110,105,70,107,64,114,62,108,90,86,63,68,68,124,63,119,82,121,75,68,75,90,64,100,114,84,69,68,105,114,80,99,68,95,65,63,71,112,62,70,66,68,120,89,87,109,76,61,71,62,52,87,97,68,110,89,72,98,82,112,121,75,247,111,66,67,103,68,121,125,97,61,68,75,113,124,71,96,123,63,68,68,248,122,244,93,68,82,68,109,98,68,68,51,94,72,75,64,68,61,110,247,81,63,100,68,64,90,247,76,110,78,72,67,68,72,67,98,122,69,77,84,77,250,68,91,84,67,79,246,108,79,124,82,68,62,51,90,52,51,68,74,243,66,104,86,66,84,62,90,129,62,85,71,69,90,82,247,82,126,63,68,68,100,52,68,68,244,106,112,62,69,117,94,116,74,97,86,61,66,113,68,74,68,110,117,85,68,64,80,245,68,96,68,119,97,62,85,79,122,245,77,110,110,96,68,65,86,73,83,127,61,124,127,60,111,83,102,115,72,68,90,68,60,68,98,245,68,102,121,109,95,86,87,72,61,50,96,75,68,114,85,68,107,63,79,122,117,117,70,91,124,90,80,80,61,120,88,247,68,63,89,104,105,94,50,77,245,129,66,67,68,97,88,98,88,94,70,119,104,64,61,65,122,79,243,81,80,93,89,98,68,97,246,87,91,106,88,85,78,85,112,244,122,100,82,77,66,60,68,65,60,109,61,245,92,68,71,106,68,91,68,248,65,120,246,76,123,124,86,68,116,81,83,123,68,68,124,95,68,83,74,81,66,104,66,61,83,68,68,51,85,249,68,115,91,121,121,68,97,92,70,249,61,60,83,114,101,96,61,66,84,67,68,61,61,79,62,83,52,78,83,114,83,52,109,71,75,105,62,109,90,107,68,83,79,118,245,69,74,122,68,106,105,63,94,103,78,103,61,68,77,85,71,107,68,75,82,68,68,68,61,77,248,67,92,68,83,65,243,119,109,78,73,73,84,61,68,79,95,83,52,93,79,78,68,108,128,119,85,105,127,104,106,60,95,84,66,99,68,76,104,106,244,66,104,67,94,70,91,68,109,68,117,64,104,73,77,61,77,61,81,70,62,90,62,106,84,108,67,81,86,68,94,62,103,68,97,68,76,107,89,114,68,62,111,75,68,68,109,75,125,66,64,69,110,75,79,243,79,87,68,77,86,94,78,85,117,78,61,61,94,73,246,86,127,122,85,126,77,85,109,83,68,68,68,124,65,83,120,99,90,243,68,62,243,245,61,108,67,68,69,101,66,63,120,67,113,84,127,117,246,127,80,83,63,127,65,65,85,89,68,119,120,117,61,77,79,78,62,95,100,110,123,67,67,98,76,250,120,242,63,62,62,84,64,77,114,116,85,75,68,125,74,76,78,68,100,122,77,75,248,92,95,122,120,103,117,62,73,94,122,244,74,75,119,90,65,104,116,82,84,68,68,94,119,116,52,65,85,86,124,78,87,81,62,101,247,61,118,115,75,68,117,122,79,72,128,76,110,79,115,244,101,108,66,105,68,77,106,87,61,115,245,246,82,68,85,246,246,67,244,75,92,108,62,110,107,68,67,93,77,52,68,68,100,52,92,242,119,247,93,243,66,125,83,64,84,91,121,68,71,61,122,109,68,68,99,64,87,119,67,95,244,110,74,76,114,75,73,123,68,79,85,65,86,61,246,67,83,91,64,120,69,126,60,60,101,126,80,114,245,68,94,112,243,99,68,112,81,111,61,62,63,123,66,71,246,109,129,86,98,87,91,244,122,93,248,82,60,81,115,98,129,61,78,66,67,68,68,69,68,128,101,88,72,68,62,74,247,244,68,119,61,94,68,246,64,87,61,129,77,117,100,103,68,78,68,126,82,73,68,68,93,66,122,81,68,67,68,84,87,80,120,248,88,89,94,78,121,68,76,79,67,68,62,121,81,63,123,127,75,68,92,82,68,66,95,75,73,97,101,95,85,90,101,87,91,80,61,102,250,104,75,244,87,123,68,66,92,96,68,68,126,66,115,67,70,68,68,111,68,65,122,68,81,86,68,73,111,62,61,79,66,118,118,83,65,83,61,85,69,64,82,247,121,82,95,247,85,95,115,82,76,108,111,62,68,114,74,121,68,81,66,114,90,52,68,123,88,243,108,86,80,77,109,84,107,77,117,68,115,247,75,116,128,79,68,61,76,125,62,67,64,246,78,75,117,250,106,76,82,91,102,90,124,123,120,87,61,247,99,91,105,77,83,68,117,94,125,61,116,91,68,60,68,96,109,64,121,82,65,66,66,125,250,128,105,100,92,106,75,98,85,76,107,76,68,127,62,68,106,62,115,126,60,82,244,83,113,69,128,100,248,67,122,105,66,64,89,83,68,129,99,68,76,86,80,65,67,77,79,74,61,127,127,248,75,76,127,125,68,115,99,93,61,68,68,63,128,103,68,123,76,120,61,95,61,122,250,85,124,122,63,97,62,104,75,120,66,125,51,125,68,83,121,77,127,88,89,68,98,121,68,77,79,68,103,107,83,94,99,61,82,76,68,120,103,67,69,68,61,68,112,118,94,78,68,113,77,242,61,66,112,63,111,68,52,85,86,66,123,68,68,68,79,99,66,104,123,68,66,78,68,88,73,121,72,243,83,72,125,66,75,106,112,109,90,68,73,66,60,73,74,90,247,74,85,65,118,68,103,111,86,68,72,78,68,64,100,104,68,89,96,114,67,105,85,68,77,109,68,66,83,243,68,103,60,109,82,68,99,68,83,66,122,83,118,125,61,86,75,68,106,80,63,82,79,73,244,108,51,97,128,91,116,87,96,116,68,107,91,119,67,76,71,83,116,84,68,119,84,80,80,64,119,244,68,64,246,104,62,68,78,68,74,118,127,101,244,123,69,68,62,90,99,69,66,52,68,113,72,90,126,91,120,79,63,74,89,121,64,76,112,84,97,85,68,67,109,105,71,91,96,82,78,82,80,83,88,68,90,117,86,66,83,77,98,88,64,244,111,74,80,78,61,99,113,75,110,68,68,93,122,52,121,86,91,250,78,82,246,107,79,78,68,86,89,98,74,248,60,107,74,112,60,84,79,125,65,78,123,114,61,93,98,104,114,111,52,100,116,113,102,69,246,106,90,86,67,97,79,68,250,74,66,126,81,61,68,60,74,68,66,82,82,67,65,60,119,96,91,68,246,116,76,81,62,83,68,68,93,66,84,96,98,61,69,78,81,125,68,50,105,96,72,91,68,68,89,124,80,66,120,67,61,123,113,127,66,62,250,75,66,113,127,78,247,77,123,129,94,68,79,105,127,92,110,50,94,98,77,62,64,67,76,68,86,65,94,70,111,73,74,108,73,80,83,120,123,51,60,69,68,81,99,61,117,107,81,115,78,68,61,84,113,80,62,68,78,117,113,74,75,88,245,66,98,83,50,73,68,77,68,86,118,244,78,127,62,75,71,68,74,65,65,62,104,243,247,79,93,68,77,68,128,129,66,91,82,94,111,108,61,115,61,243,115,78,68,61,68,243,244,122,84,68,66,113,68,83,99,66,76,75,109,115,124,88,68,96,82,106,125,61,110,120,68,68,105,70,124,72,61,82,68,77,88,112,68,104,68,68,118,68,125,66,100,78,118,77,80,63,117,68,69,98,68,68,62,68,68,102,69,105,68,77,80,64,66,63,68,65,77,100,93,101,247,122,88,78,125,68,103,99,115,98,81,68,116,120,96,71,60,66,68,68,81,62,61,69,68,84,95,125,61,66,85,51,105,68,78,82,52,94,68,243,84,112,73,124,62,108,68,91,84,75,96,75,68,244,89,243,68,68,80,65,64,70,65,82,86,250,73,81,66,112,79,67,51,86,68,245,87,119,84,119,81,245,68,105,128,82,71,61,61,244,68,61,96,80,95,79,101,68,81,244,68,68,93,110,109,68,68,63,62,127,79,91,94,78,71,76,81,68,61,116,103,66,66,112,71,111,66,89,68,64,94,113,79,243,66,92,107,246,100,247,96,86,247,128,68,88,68,76,100,68,86,83,98,80,87,247,109,68,249,244,123,82,75,68,70,81,71,63,75,85,68,82,125,61,90,80,68,245,96,82,82,68,118,104,99,120,66,85,60,82,99,110,68,81,68,80,129,69,60,68,76,99,77,90,91,85,79,66,120,76,96,79,127,86,106,65,61,111,65,99,96,79,250,80,104,126,84,118,70,68,247,66,68,68,68,65,88,107,68,95,95,68,103,77,113,83,118,75,109,77,68,92,88,127,110,119,98,115,102,129,86,125,64,62,97,126,80,67,75,77,126,119,63,108,74,110,113,51,114,69,111,86,91,69,85,114,94,100,246,84,89,117,68,250,246,109,75,111,76,64,113,122,76,96,110,68,113,123,76,84,85,244,91,65,92,69,127,68,128,244,61,64,73,111,243,68,247,68,68,100,246,69,249,105,124,92,66,99,81,76,64,65,247,95,66,71,71,102,68,123,61,68,69,87,97,64,125,68,104,61,77,65,127,108,68,67,118,76,82,104,127,108,94,84,76,244,71,67,89,114,68,108,69,109,68,127,50,126,245,116,89,88,77,65,61,97,81,126,68,70,110,95,128,65,104,68,113,100,70,68,77,86,244,62,124,114,246,104,61,82,92,69,97,73,75,80,84,67,66,120,110,120,76,88,97,68,89,50,96],"N":[79,80,70,70,100,100,100,100,100,80,75,82,77,71,76,77,70,73,76,75,77,83,76,73,73,80,79,84,78,77,83,72,76,83,73,76,80,85,76,71,84,83,73,80,72,75,80,77,73,72,85,83,82,81,76,77,82,85,77,72,71,78,79,71,75,77,80,84,74,82,76,78,78,82,72,84,74,82,76,85,84,84,79,80,73,74,82,82,80,71,82,73,75,84,74,85,83,85,74,80,71,78,70,80,73,73,72,73,80,80,81,78,81,81,77,85,81,74,77,70,79,83,76,72,85,76,84,76,81,75,80,75,79,81,79,82,70,72,82,76,77,76,78,78,81,70,77,75,75,70,74,76,71,77,70,70,80,79,76,77,76,78,82,76,71,84,83,76,72,77,78,82,72,74,80,84,77,82,77,71,76,77,83,82,77,81,72,83,73,81,76,78,73,78,80,74,85,71,74,80,76,72,85,82,80,77,85,77,71,82,80,83,85,80,79,76,70,74,73,74,78,71,81,75,73,82,72,72,77,80,75,75,70,80,82,74,76,84,75,70,83,75,71,72,85,73,80,71,77,84,81,82,80,75,74,73,79,79,78,74,77,71,78,85,80,77,83,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100],"clusters":[{"g":"D","age":9,"n":6325,"med":85},{"g":"D","age":14,"n":2295,"med":72},{"g":"D","age":15,"n":277,"med":84},{"g":"D","age":19,"n":1224,"med":79},{"g":"D","age":46,"n":1916,"med":88},{"g":"D","age":55,"n":1879,"med":82},{"g":"D","age":76,"n":2495,"med":87},{"g":"D","age":77,"n":230,"med":83.5},{"g":"N","age":9,"n":77,"med":77},{"g":"N","age":30,"n":98,"med":77},{"g":"N","age":36,"n":58,"med":76.5},{"g":"N","age":44,"n":29,"med":77},{"g":"N","age":46,"n":18,"med":100},{"g":"N","age":51,"n":28,"med":100},{"g":"N","age":66,"n":20,"med":100}],"hist":{"D":[301,0,1567,3279,657,1381,1420,1041,792,746,763,758,756,724,736,693,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,333,611,83],"N":[0,0,0,0,75,90,83,14,0,0,66,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}};
+  const $ = (s, el) => (el || document).querySelector(s);
+  const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+  const fmt = n => n.toLocaleString("en-US");
+
+  // ── progreso ──
+  const LS = "glucosa_pistas";
+  let done = new Set();
+  try { done = new Set(JSON.parse(localStorage.getItem(LS) || "[]")); } catch (e) {}
+  function paintProgress() {
+    $("#progress b").textContent = done.size;
+    $("#vault-count").textContent = done.size;
+    $$("[data-done]").forEach(el => { el.hidden = !done.has(el.dataset.done); });
+    const open = done.size >= 7;
+    $("#vault-locked").hidden = open; $("#vault-open").hidden = !open;
+  }
+  function markDone(ch) { done.add(String(ch)); try { localStorage.setItem(LS, JSON.stringify([...done])); } catch (e) {} paintProgress(); }
+
+  // ── quizzes ──
+  $$(".quiz").forEach(q => {
+    const ans = +q.dataset.answer, fb = $(".fb", q);
+    $$(".opt", q).forEach((b, i) => b.addEventListener("click", () => {
+      $$(".opt", q).forEach(x => x.classList.remove("right", "wrong"));
+      if (i === ans) { b.classList.add("right"); fb.className = "fb ok"; fb.innerHTML = "✓ Sala superada. <span>" + b.dataset.why + "</span>"; markDone(q.dataset.ch); }
+      else { b.classList.add("wrong"); fb.className = "fb no"; fb.innerHTML = "✗ Trampa activada, Morty. <span>" + b.dataset.why + "</span>"; }
+    }));
+    if (done.has(q.dataset.ch)) { $$(".opt", q)[ans].classList.add("right"); fb.className = "fb ok"; fb.innerHTML = "✓ Sala superada. <span>" + $$(".opt", q)[ans].dataset.why + "</span>"; }
+  });
+  paintProgress();
+
+  // ── cap 2: clusters ──
+  (function () {
+    const cl = DATA.clusters.slice().sort((a, b) => a.age - b.age || (a.g < b.g ? -1 : 1));
+    const max = Math.max(...cl.map(c => c.n));
+    $("#clusters").innerHTML = cl.map(c =>
+      '<div style="display:grid;grid-template-columns:76px 1fr 60px;gap:8px;align-items:center;margin:3px 0;font-size:.8rem">' +
+      '<span class="mono" style="color:var(--muted)">' + c.age + " años · " + c.g + "</span>" +
+      '<span style="height:12px;border-radius:4px;background:' + (c.g === "D" ? "var(--blue)" : "var(--orange)") + ";width:" + Math.max(1.2, 100 * c.n / max) + '%"></span>' +
+      '<span class="mono" style="text-align:right">' + fmt(c.n) + "</span></div>").join("");
+  })();
+
+  // ── cap 3: histograma ──
+  function drawHist(g) {
+    const h = DATA.hist[g], tot = h.reduce((a, b) => a + b, 0), pct = h.map(v => 100 * v / tot);
+    const W = 640, H = 260, L = 48, B = 30, T = 10, R = 10, xmax = 255, xmin = 50;
+    const ymax = Math.ceil(Math.max(...pct) / 5) * 5;
+    const x = v => L + (v - xmin) / (xmax - xmin) * (W - L - R), y = v => H - B - v / ymax * (H - B - T);
+    const col = g === "D" ? "var(--blue)" : "var(--orange)";
+    let s = '<rect x="' + x(70) + '" y="' + T + '" width="' + (x(100) - x(70)) + '" height="' + (H - B - T) + '" fill="currentColor" opacity=".06"/>';
+    for (let t = 0; t <= ymax; t += ymax > 20 ? 10 : 5) s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(t) + '" y2="' + y(t) + '" stroke="currentColor" opacity=".1"/><text x="' + (L - 6) + '" y="' + (y(t) + 3) + '" text-anchor="end">' + t + "%</text>";
+    pct.forEach((p, i) => { if (p > 0) { const x0 = x(50 + 5 * i) + 1, w = x(55) - x(50) - 2; s += '<rect x="' + x0 + '" y="' + y(p) + '" width="' + w + '" height="' + (H - B - y(p)) + '" rx="2" fill="' + col + '"><title>' + (50 + 5 * i) + "–" + (54 + 5 * i) + " mg/dL: " + p.toFixed(1) + "%</title></rect>"; } });
+    for (let t = 50; t <= 250; t += 25) s += '<text x="' + x(t) + '" y="' + (H - 8) + '" text-anchor="middle">' + t + "</text>";
+    $("#hist").innerHTML = s; $("#hist").style.color = "var(--fg)";
+  }
+  $$("[data-hist]").forEach(b => b.addEventListener("click", () => { $$("[data-hist]").forEach(x => x.setAttribute("aria-pressed", x === b)); drawHist(b.dataset.hist); }));
+  drawHist("D");
+
+  // ── cap 3: media vs mediana ──
+  const median = a => { const s = a.slice().sort((p, q) => p - q), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  function mm() {
+    const k = +$("#outk").value, a = DATA.N.concat(Array(k).fill(250));
+    $("#outk-v").textContent = k;
+    $("#mm-mean").textContent = (a.reduce((p, q) => p + q, 0) / a.length).toFixed(1);
+    $("#mm-med").textContent = median(a).toFixed(1);
+  }
+  $("#outk").addEventListener("input", mm); mm();
+
+  // ── cap 4: duelos ──
+  let wins = 0, tot = 0;
+  function duel(k) {
+    let dv, nv;
+    for (let i = 0; i < k; i++) {
+      dv = DATA.D[Math.floor(Math.random() * DATA.D.length)]; nv = DATA.N[Math.floor(Math.random() * DATA.N.length)];
+      wins += dv > nv ? 1 : dv === nv ? 0.5 : 0; tot++;
+    }
+    $("#dl-dv").textContent = dv; $("#dl-nv").textContent = nv;
+    $("#dl-d").classList.toggle("win", dv > nv); $("#dl-n").classList.toggle("win", nv > dv);
+    const p = 100 * wins / tot; $("#dl-pct").textContent = p.toFixed(1) + " %"; $("#dl-n-tot").textContent = fmt(tot); $("#dl-bar").style.width = p + "%";
+  }
+  $("#dl-1").addEventListener("click", () => duel(1)); $("#dl-1k").addEventListener("click", () => duel(1000)); $("#dl-10k").addEventListener("click", () => duel(10000));
+  $("#dl-reset").addEventListener("click", () => { wins = 0; tot = 0; $("#dl-pct").textContent = "–"; $("#dl-n-tot").textContent = "0"; $("#dl-bar").style.width = "50%"; $("#dl-dv").textContent = "–"; $("#dl-nv").textContent = "–"; $("#dl-d").classList.remove("win"); $("#dl-n").classList.remove("win"); });
+
+  // ── cap 5: p vs n ──
+  function erf(x) { const s = Math.sign(x); x = Math.abs(x); const t = 1 / (1 + 0.3275911 * x); const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return s * y; }
+  const pnorm2 = z => 1 - erf(Math.abs(z) / Math.SQRT2);
+  function ns() {
+    const v = +$("#nsl").value, N = Math.round(Math.exp(Math.log(60) + (Math.log(16969) - Math.log(60)) * v / 100));
+    const n2 = Math.max(2, Math.round(N * 328 / 16969)), n1 = N - n2, A = 0.5411;
+    const z = (A - 0.5) * n1 * n2 / Math.sqrt(n1 * n2 * (N + 1) / 12), p = pnorm2(z);
+    $("#ns-n").textContent = fmt(N) + " (" + fmt(n1) + " vs " + fmt(n2) + ")"; $("#ns-z").textContent = z.toFixed(2);
+    $("#ns-p").textContent = p < 0.001 ? "< .001" : p.toFixed(3).replace(/^0/, "");
+    const sg = $("#ns-sig"); sg.textContent = p < 0.05 ? "significativo" : "no significativo"; sg.className = "sig " + (p < 0.05 ? "yes" : "no");
+  }
+  $("#nsl").addEventListener("input", ns); ns();
+
+  // ── cap 5: unidad de análisis ──
+  const UNITS = { read: ["16,641 vs 328", "54 %", ".011", "Por lectura: “significativo”, porque cuenta miles de veces a las mismas personas."],
+                  grp: ["8 vs 7 grupos", "50 %", "1.000", "Por grupo de edad × estado: ninguna diferencia. Con unas 15 unidades reales no hay evidencia."] };
+  $$("[data-unit]").forEach(b => b.addEventListener("click", () => {
+    $$("[data-unit]").forEach(x => x.setAttribute("aria-pressed", x === b));
+    const u = UNITS[b.dataset.unit]; $("#u-n").textContent = u[0]; $("#u-a").textContent = u[1]; $("#u-p").textContent = u[2]; $("#u-txt").textContent = u[3];
+  }));
+
+  // ── tema ──
+  const root = document.documentElement;
+  try { const s = localStorage.getItem("atraco_theme"); if (s === "light" || s === "dark") root.setAttribute("data-theme", s); } catch (e) {}
+  const isDark = () => { const a = root.getAttribute("data-theme"); return a ? a === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
+  function paintIcon() { $("#theme-icon").innerHTML = isDark() ? '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>' : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'; }
+  paintIcon();
+  $("#theme-btn").addEventListener("click", () => { const n = isDark() ? "light" : "dark"; root.setAttribute("data-theme", n); try { localStorage.setItem("atraco_theme", n); } catch (e) {} paintIcon(); });
+})();
+</script>
+</body>
+</html>
